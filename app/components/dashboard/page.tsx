@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   SiTensorflow,
@@ -14,9 +14,14 @@ import {
   SiDocker,
   SiFastapi,
   SiHuggingface,
+  SiGooglecolab,
 } from "react-icons/si";
+import smoothscroll from "smoothscroll-polyfill";
 
 export default function DashboardPage() {
+  useEffect(() => {
+    smoothscroll.polyfill();
+  }, []);
   return (
     <div className="relative min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50 overflow-hidden">
       {/* Animated background elements */}
@@ -151,6 +156,11 @@ export default function DashboardPage() {
                     icon: SiHuggingface,
                     color: "text-yellow-500",
                   },
+                  {
+                    name: "Google Colab",
+                    icon: SiGooglecolab,
+                    color: "text-yellow-500",
+                  },
                 ].map((tech, idx) => {
                   const Icon = tech.icon;
                   return (
@@ -192,6 +202,11 @@ export default function DashboardPage() {
                   {
                     name: "Hugging Face",
                     icon: SiHuggingface,
+                    color: "text-yellow-500",
+                  },
+                  {
+                    name: "Google Colab",
+                    icon: SiGooglecolab,
                     color: "text-yellow-500",
                   },
                 ].map((tech, idx) => {
