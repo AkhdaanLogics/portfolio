@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   SiTensorflow,
@@ -18,13 +18,136 @@ import {
 } from "react-icons/si";
 import smoothscroll from "smoothscroll-polyfill";
 
+type Project = {
+  title: string;
+  desc: string;
+  images: string[];
+};
+
+const projects: Project[] = [
+  {
+    title: "NLP Sentiment Analyzer",
+    desc: "Advanced sentiment analysis using transformer models to classify customer feedback with 94% accuracy",
+    images: [
+      "https://images.unsplash.com/photo-1523475472560-d2df97ec485c?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80",
+      "/sentiment.png",
+    ],
+  },
+  {
+    title: "Computer Vision System",
+    desc: "Real-time object detection and tracking system built with YOLO and deployed on edge devices",
+    images: [
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1200&q=80",
+      "/cv.png",
+    ],
+  },
+  {
+    title: "Image Classifier",
+    desc: "CNN-based image classification achieving 92% accuracy on CIFAR-10 dataset",
+    images: [
+      "https://images.unsplash.com/photo-1545239351-f1a9c0fa3a90?auto=format&fit=crop&w=1200&q=80",
+      "/glioma.jpg",
+      "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80",
+    ],
+  },
+  {
+    title: "Gold Price Tracker & Predictor",
+    desc: "Web app that tracks and predicts gold prices using historical data and machine learning algorithms",
+    images: ["/tg1.png", "/tg2.png", "/tg1.png"],
+  },
+];
+
+function ProjectCard({ project }: { project: Project }) {
+  const [index, setIndex] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const timer = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (hovered && project.images.length > 1) {
+      timer.current = setInterval(() => {
+        setIndex((prev) => (prev + 1) % project.images.length); // 1 -> 2 -> 3 -> 1
+      }, 3000); // 3 seconds
+    }
+    return () => {
+      if (timer.current) clearInterval(timer.current);
+    };
+  }, [hovered, project.images.length]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      whileHover={{ scale: 1.05, y: -5, transition: { duration: 0.1 } }}
+      className="group bg-white/70 backdrop-blur-lg rounded-3xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 border border-white/50 hover:border-blue-200 cursor-pointer"
+      onMouseEnter={() => {
+        setIndex(0); // mulai dari slide pertama
+        setHovered(true);
+      }}
+      onMouseLeave={() => {
+        setHovered(false);
+        setIndex(0);
+      }}
+    >
+      <div className="w-full h-48 rounded-2xl mb-6 overflow-hidden relative">
+        <motion.div
+          className="flex h-full w-full"
+          animate={{ x: `-${index * 100}%` }}
+          transition={{ duration: 0.5, ease: "easeInOut" }}
+        >
+          {project.images.map((src, imgIdx) => (
+            <img
+              key={imgIdx}
+              src={src}
+              alt={`${project.title} ${imgIdx + 1}`}
+              className="w-full h-48 object-cover flex-shrink-0"
+            />
+          ))}
+        </motion.div>
+
+        {project.images.length > 1 && (
+          <div className="absolute bottom-3 right-3 flex gap-1">
+            {project.images.map((_, dotIdx) => (
+              <span
+                key={dotIdx}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  dotIdx === index ? "bg-white shadow" : "bg-white/50"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-blue-700 transition-colors">
+        {project.title}
+      </h3>
+      <p className="text-slate-600 text-sm leading-relaxed mb-4">
+        {project.desc}
+      </p>
+      <a
+        href="https://trackgold.vercel.app"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center text-blue-600 text-sm font-medium group-hover:gap-2 transition-all"
+      >
+        Learn more
+        <span className="inline-block ml-1 group-hover:translate-x-1 transition-transform">
+          →
+        </span>
+      </a>
+    </motion.div>
+  );
+}
+
 export default function DashboardPage() {
   useEffect(() => {
     smoothscroll.polyfill();
   }, []);
   return (
     <div className="relative min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50 overflow-hidden">
-      {/* Animated background elements */}
       <div className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-linear-to-bl from-blue-400/30 to-transparent opacity-60 blur-3xl animate-pulse"></div>
       <div
         className="pointer-events-none absolute top-20 left-0 w-96 h-96 bg-linear-to-br from-indigo-400/30 to-transparent opacity-60 blur-3xl animate-pulse"
@@ -39,7 +162,6 @@ export default function DashboardPage() {
         style={{ animationDelay: "1.5s" }}
       />
 
-      {/* Hero */}
       <section className="relative max-w-6xl mx-auto px-6 pt-26 pb-24 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -98,7 +220,6 @@ export default function DashboardPage() {
         </motion.div>
       </section>
 
-      {/* Skills - Infinite Carousel */}
       <section className="relative py-16 overflow-hidden">
         <motion.div
           initial={{ opacity: 0 }}
@@ -107,7 +228,6 @@ export default function DashboardPage() {
           transition={{ duration: 0.6 }}
         >
           <div className="relative">
-            {/* linear overlays */}
             <div className="absolute left-0 top-0 bottom-0 w-32 bg-linear-to-r from-slate-50 via-blue-50 to-transparent z-10 pointer-events-none"></div>
             <div className="absolute right-0 top-0 bottom-0 w-32 bg-linear-to-l from-indigo-50 via-blue-50 to-transparent z-10 pointer-events-none"></div>
 
@@ -126,7 +246,6 @@ export default function DashboardPage() {
                   },
                 }}
               >
-                {/* First set */}
                 {[
                   {
                     name: "TensorFlow",
@@ -174,7 +293,6 @@ export default function DashboardPage() {
                   );
                 })}
 
-                {/* Duplicate set for seamless loop */}
                 {[
                   {
                     name: "TensorFlow",
@@ -227,7 +345,6 @@ export default function DashboardPage() {
         </motion.div>
       </section>
 
-      {/* Projects */}
       <section id="projects" className="relative max-w-6xl mx-auto px-6 py-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -246,70 +363,12 @@ export default function DashboardPage() {
         </motion.div>
 
         <div className="grid md:grid-cols-3 gap-8">
-          {[
-            {
-              title: "NLP Sentiment Analyzer",
-              desc: "Advanced sentiment analysis using transformer models to classify customer feedback with 94% accuracy",
-            },
-            {
-              title: "Computer Vision System",
-              desc: "Real-time object detection and tracking system built with YOLO and deployed on edge devices",
-            },
-            {
-              title: "Recommendation Engine",
-              desc: "Collaborative filtering system processing millions of interactions to personalize user experience",
-            },
-          ].map((project, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.2 }}
-              whileHover={{ scale: 1.05, y: -5 }}
-              className="group bg-white/70 backdrop-blur-lg rounded-3xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 border border-white/50 hover:border-blue-200 cursor-pointer"
-            >
-              <div className="w-full h-48 bg-linear-to-br from-blue-400 via-indigo-400 to-violet-400 rounded-2xl mb-6 overflow-hidden relative">
-                <motion.div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all duration-300" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <motion.div
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    className="w-16 h-16 bg-white/30 rounded-full backdrop-blur-sm flex items-center justify-center"
-                  >
-                    <svg
-                      className="w-8 h-8 text-white"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    </svg>
-                  </motion.div>
-                </div>
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-blue-700 transition-colors">
-                {project.title}
-              </h3>
-              <p className="text-slate-600 text-sm leading-relaxed mb-4">
-                {project.desc}
-              </p>
-              <span className="inline-flex items-center text-blue-600 text-sm font-medium group-hover:gap-2 transition-all">
-                Learn more
-                <span className="inline-block ml-1 group-hover:translate-x-1 transition-transform">
-                  →
-                </span>
-              </span>
-            </motion.div>
+          {projects.map((project, idx) => (
+            <ProjectCard key={idx} project={project} />
           ))}
         </div>
       </section>
 
-      {/* Contact */}
       <section id="contact" className="relative max-w-4xl mx-auto px-6 py-24">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
@@ -350,7 +409,6 @@ export default function DashboardPage() {
         </motion.div>
       </section>
 
-      {/* Footer */}
       <footer className="relative text-center text-slate-500 text-sm pb-10 pt-8">
         <p className="mb-4">
           © 2024 Akhdaan. Built with Next.js & Tailwind CSS.
